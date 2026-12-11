@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Improvements:
+
+- Add unstable support for [MSC4600] "Requiring remote signatures on invites".
+
+[MSC4600]: https://github.com/matrix-org/matrix-spec-proposals/pull/4600
+
 Bug fixes:
 
 - The size check in `content_hash` and `reference_hash` now uses the same

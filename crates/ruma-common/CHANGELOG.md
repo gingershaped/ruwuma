@@ -12,9 +12,11 @@ Improvements:
 - Add the `compat-push-unicode-word-boundaries` cargo feature, which treats the letters, digits and
   combining marks of most scripts as part of words when matching `content.body` in push rules.
 - Add `RtcSlotId` and `OwnedRtcSlotId`, the ID of an `m.rtc.slot` event from [MSC4143].
+- Add unstable support for [MSC4600] "Requiring remote signatures on invites".
 
 [MSC4143]: https://github.com/matrix-org/matrix-spec-proposals/pull/4143
 [MSC4563]: https://github.com/matrix-org/matrix-spec-proposals/pull/4563
+[MSC4600]: https://github.com/matrix-org/matrix-spec-proposals/pull/4600
 
 ## 0.21.0
 

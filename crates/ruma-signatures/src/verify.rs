@@ -422,13 +422,27 @@ pub fn required_server_signatures_to_verify_event(
 ) -> Result<BTreeSet<OwnedServerName>, VerificationError> {
     let mut servers_to_check = BTreeSet::new();
 
-    if !is_invite_via_third_party_id(object)? {
+    let invite_type = invite_type(object)?;
+
+    if !matches!(invite_type, Some(InviteType::ThirdParty)) {
         let sender = object.get_as_required_string("sender", "sender")?;
         let user_id = <&UserId>::try_from(sender).map_err(|source| {
             VerificationError::ParseIdentifier { identifier_type: "user ID", source }
         })?;
 
         servers_to_check.insert(user_id.server_name().to_owned());
+    }
+
+    #[cfg(feature = "unstable-msc4600")]
+    {
+        if matches!(invite_type, Some(InviteType::Normal)) && rules.check_invite_state_key_server {
+            let state_key = object.get_as_required_string("state_key", "state_key")?;
+            let user_id = <&UserId>::try_from(state_key).map_err(|source| {
+                VerificationError::ParseIdentifier { identifier_type: "user ID", source }
+            })?;
+
+            servers_to_check.insert(user_id.server_name().to_owned());
+        }
     }
 
     if rules.check_event_id_server {
@@ -470,25 +484,34 @@ pub fn required_server_signatures_to_verify_event(
     Ok(servers_to_check)
 }
 
-/// Whether the given event is an `m.room.member` invite that was created as the result of a
-/// third-party invite.
+enum InviteType {
+    Normal,
+    ThirdParty,
+}
+
+/// Checks whether the object is a `m.room.member` event with a membership of `invite`,
+/// and returns what kind of invite (normal or third-party) it is.
 ///
 /// Returns an error if the object has not the expected format of an `m.room.member` event.
-fn is_invite_via_third_party_id(object: &CanonicalJsonObject) -> Result<bool, JsonError> {
+fn invite_type(object: &CanonicalJsonObject) -> Result<Option<InviteType>, JsonError> {
     let event_type = object.get_as_required_string("type", "type")?;
 
     if event_type != "m.room.member" {
-        return Ok(false);
+        return Ok(None);
     }
 
     let content = object.get_as_required_object("content", "content")?;
     let membership = content.get_as_required_string("membership", "content.membership")?;
 
     if membership != "invite" {
-        return Ok(false);
+        return Ok(None);
     }
 
-    Ok(content.get_as_object("third_party_invite", "content.third_party_invite")?.is_some())
+    if content.get_as_object("third_party_invite", "content.third_party_invite")?.is_some() {
+        Ok(Some(InviteType::ThirdParty))
+    } else {
+        Ok(Some(InviteType::Normal))
+    }
 }
 
 /// A digital signature verifier.

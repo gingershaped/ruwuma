@@ -387,6 +387,8 @@ impl RoomVersionFeature {
             | RoomVersionId::_Custom(_) => vec![],
             #[cfg(feature = "unstable-msc2870")]
             RoomVersionId::MSC2870 => vec![],
+            #[cfg(feature = "unstable-msc4600")]
+            RoomVersionId::MSC4600 => vec![],
         }
     }
 }

@@ -130,6 +130,9 @@ compat-lax-room-topic-deser = ["ruma-events?/compat-lax-room-topic-deser"]
 # Specific compatibility for past ring public/private key documents.
 ring-compat = ["dep:ruma-signatures", "ruma-signatures?/ring-compat"]
 
+# uniffi support in ruma events.
+unstable-uniffi = ["ruma-events?/unstable-uniffi"]
+
 # unstable: by using any of the below features, you opt out of all semver guarantees
 #           that Ruma otherwise provides!
 
@@ -242,7 +245,7 @@ unstable-msc4559 = [
 ]
 unstable-msc4560 = ["ruma-common/unstable-msc4560", "ruma-events?/unstable-msc4560", "ruma-client-api?/unstable-msc4560", "ruma-federation-api?/unstable-msc4560"]
 unstable-msc4563 = ["ruma-common/unstable-msc4563"]
-unstable-uniffi = ["ruma-events?/unstable-uniffi"]
+unstable-msc4600 = ["ruma-common/unstable-msc4600", "ruma-signatures?/unstable-msc4600"]
 
 [dependencies]
 assign = { workspace = true }

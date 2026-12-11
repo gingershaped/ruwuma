@@ -17,6 +17,8 @@ all-features = true
 [features]
 ring-compat = ["dep:memchr"]
 
+unstable-msc4600 = ["ruma-common/unstable-msc4600"]
+
 [dependencies]
 base64 = { workspace = true }
 ed25519-dalek = { version = "3.0.0", features = ["alloc", "pkcs8"] }

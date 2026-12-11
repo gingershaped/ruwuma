@@ -158,6 +158,16 @@ impl RoomVersionRules {
         redaction: RedactionRules::MSC2870,
         ..Self::V11
     };
+
+    /// Rules for room version `org.continuwuity.msc4600` ([MSC4600]).
+    ///
+    /// [MSC4600]: https://github.com/matrix-org/matrix-spec-proposals/pull/4600
+    #[cfg(feature = "unstable-msc4600")]
+    pub const MSC4600: Self = Self {
+        disposition: RoomVersionDisposition::Unstable,
+        signatures: SignaturesRules::MSC4600,
+        ..Self::V12
+    };
 }
 
 /// The stability of a room version.
@@ -583,18 +593,35 @@ pub struct SignaturesRules {
     ///
     /// [spec]: https://spec.matrix.org/v1.19/rooms/v8/#authorisation-rules
     pub check_join_authorised_via_users_server: bool,
+
+    /// Whether to check the server of the user ID in the `state_key` field of `m.room.member`
+    /// events with an `invite` membership ([MSC4600]).
+    ///
+    /// [MSC4600]: https://github.com/matrix-org/matrix-spec-proposals/pull/4600
+    #[cfg(feature = "unstable-msc4600")]
+    pub check_invite_state_key_server: bool,
 }
 
 impl SignaturesRules {
     /// Signatures verification rules as introduced in room version 1.
-    pub const V1: Self =
-        Self { check_event_id_server: true, check_join_authorised_via_users_server: false };
+    pub const V1: Self = Self {
+        check_event_id_server: true,
+        check_join_authorised_via_users_server: false,
+        #[cfg(feature = "unstable-msc4600")]
+        check_invite_state_key_server: false,
+    };
 
     /// Signatures verification rules with tweaks introduced in room version 3.
     pub const V3: Self = Self { check_event_id_server: false, ..Self::V1 };
 
     /// Signatures verification rules with tweaks introduced in room version 8.
     pub const V8: Self = Self { check_join_authorised_via_users_server: true, ..Self::V3 };
+
+    /// Signatures verification rules with tweaks introduced by [MSC4600].
+    ///
+    /// [MSC4600]: https://github.com/matrix-org/matrix-spec-proposals/pull/4600
+    #[cfg(feature = "unstable-msc4600")]
+    pub const MSC4600: Self = Self { check_invite_state_key_server: true, ..Self::V8 };
 }
 
 /// The tweaks for verifying the event format for a room version.
